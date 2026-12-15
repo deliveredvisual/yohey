@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import { business, showProposedServices } from '../config';
+import { path, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const services = (await getCollection('services', (s) => s.id.startsWith(`${lang}/`)))
+  .filter((s) => showProposedServices || s.data.status === 'core')
+  .sort((a, b) => a.data.order - b.data.order);
+const slug = (id: string) => id.split('/')[1];
+const channels = [
+  { label: 'Email', href: business.email ? `mailto:${business.email}` : '' },
+  { label: 'WhatsApp', href: business.whatsapp },
+  { label: 'Instagram', href: business.instagram },
+  { label: 'LINE', href: business.line },
+].filter((c) => c.href);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <a class="footer__name" href={path('/', lang)}>{business.name}</a>
+      <p>{business.tagline[lang]}</p>
+      <a class="btn" href={path('/contact', lang)}>{t('cta.start')}</a>
+    </div>
+    <div>
+      <h2 class="footer__h">{t('nav.services')}</h2>
+      <ul>
+        {services.map((s) => <li><a href={path(`/services/${slug(s.id)}`, lang)}>{s.data.title}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer__h">{business.name}</h2>
+      <ul>
+        <li><a href={path('/builds', lang)}>{t('nav.builds')}</a></li>
+        <li><a href={path('/events', lang)}>{t('nav.events')}</a></li>
+        <li><a href={path('/how-it-works', lang)}>{t('nav.how')}</a></li>
+        <li><a href={path('/about', lang)}>{t('nav.about')}</a></li>
+        <li><a href={path('/contact', lang)}>{t('nav.contact')}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer__h">{t('nav.contact')}</h2>
+      <ul>
+        {channels.map((c) => <li><a href={c.href} rel="noopener">{c.label}</a></li>)}
+      </ul>
+      <p class="footer__note">{t('contact.timezone')}</p>
+    </div>
+  </div>
+  <div class="wrap footer__base">
+    <span>© {year} {business.name}. {t('footer.rights')}</span>
+    <span>Tokyo, Japan</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    font-size: 0.95rem;
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, 1fr);
+    gap: 3rem 2rem;
+  }
+  .footer__brand {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    justify-items: start;
+    color: var(--muted);
+  }
+  .footer__name {
+    font: 700 2.5rem/1 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .footer__h {
+    font: 600 0.75rem/1 var(--font-body);
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+  .footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .footer ul a {
+    text-decoration: none;
+  }
+  .footer ul a:hover {
+    color: var(--accent);
+  }
+  .footer__note {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .footer__base {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 4rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 900px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

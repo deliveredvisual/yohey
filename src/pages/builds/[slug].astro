@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import View from '../../views/Build.astro';
+import { slugOf } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('builds', (e) => e.id.startsWith('en/'));
+  return entries.map((entry) => ({ params: { slug: slugOf(entry.id) }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<View lang="en" build={entry} />

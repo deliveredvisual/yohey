@@ -1,0 +1,189 @@
+---
+import { budgets } from '../i18n/data';
+import { useT, type Lang } from '../i18n/ui';
+import { getServices, slugOf } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  /** Service slug to pre-select, e.g. 'auction-buying' */
+  service?: string;
+}
+const { lang, service } = Astro.props;
+const t = useT(lang);
+const services = await getServices(lang);
+const timelines = ['asap', '3m', '6m', 'later'] as const;
+---
+
+<form class="form" method="post" action="/api/enquiry" data-enquiry>
+  <input type="hidden" name="lang" value={lang} />
+  <!-- Spam trap: real people never see or fill this -->
+  <div class="hp" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="form__row">
+    <label class="field">
+      <span>{t('form.name')} *</span>
+      <input type="text" name="name" required autocomplete="name" maxlength="120" />
+    </label>
+    <label class="field">
+      <span>{t('form.email')} *</span>
+      <input type="email" name="email" required autocomplete="email" maxlength="200" />
+    </label>
+  </div>
+
+  <div class="form__row">
+    <label class="field">
+      <span>{t('form.country')} *</span>
+      <input type="text" name="country" required autocomplete="country-name" maxlength="80" />
+    </label>
+    <label class="field">
+      <span>{t('form.service')}</span>
+      <select name="service" data-service-select>
+        <option value="">{t('form.serviceAny')}</option>
+        {
+          services.map((s) => (
+            <option value={slugOf(s.id)} selected={slugOf(s.id) === service}>
+              {s.data.title}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+  </div>
+
+  <label class="field">
+    <span>{t('form.details')} *</span>
+    <textarea name="details" rows="6" required maxlength="5000" placeholder={t('form.detailsHint')}></textarea>
+  </label>
+
+  <div class="form__row">
+    <label class="field">
+      <span>{t('form.budget')}</span>
+      <select name="budget">
+        <option value="">{t('form.budgetAny')}</option>
+        {budgets.map((b) => <option value={b}>{b}</option>)}
+      </select>
+    </label>
+    <label class="field">
+      <span>{t('form.timeline')}</span>
+      <select name="timeline">
+        <option value="">{t('form.timelineAny')}</option>
+        {timelines.map((k) => <option value={k}>{t(`form.timeline.${k}`)}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <div class="form__foot">
+    <button class="btn" type="submit" data-label-sending={t('form.sending')}>
+      {t('form.send')} <span class="arrow">→</span>
+    </button>
+    <p class="form__note">{t('form.privacy')}</p>
+  </div>
+  <p class="form__error" role="alert" hidden data-error>{t('form.error')}</p>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry]')) {
+    // Pre-select a service from ?service=slug (links from service pages)
+    const wanted = new URLSearchParams(location.search).get('service');
+    const select = form.querySelector<HTMLSelectElement>('[data-service-select]');
+    if (wanted && select && [...select.options].some((o) => o.value === wanted)) select.value = wanted;
+
+    form.addEventListener('submit', () => {
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      if (!btn) return;
+      btn.disabled = true;
+      btn.textContent = btn.dataset.labelSending ?? '…';
+    });
+  }
+  if (new URLSearchParams(location.search).has('error')) {
+    document.querySelector<HTMLElement>('[data-error]')?.removeAttribute('hidden');
+  }
+</script>
+
+<style>
+  .form {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .field span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.95rem 1rem;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+  select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.25rem) 55%,
+      calc(100% - 0.9rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    padding-right: 2.5rem;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  ::placeholder {
+    color: #6d6a65;
+  }
+  .form__foot {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+  .form__note {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .form__error {
+    color: var(--accent-2);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  @media (max-width: 640px) {
+    .form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

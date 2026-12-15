@@ -1,0 +1,199 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Steps from '../components/Steps.astro';
+import Faq from '../components/Faq.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { path, useT, type Lang } from '../i18n/ui';
+import { getServices, slugOf, type Service } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  service: Service;
+}
+const { lang, service } = Astro.props;
+const t = useT(lang);
+const { data } = service;
+const slug = slugOf(service.id);
+const others = (await getServices(lang)).filter((s) => s.id !== service.id);
+---
+
+<Base lang={lang} title={data.title} description={data.summary} ogImage={data.image.src}>
+  <PageHero kicker={data.title} title={data.headline} lead={data.summary} image={data.image} imageAlt={data.imageAlt}>
+    <a class="btn" href="#enquire">{t('service.enquire')} <span class="arrow">→</span></a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <span class="kicker">{data.title}</span>
+        <h2>{t('service.included')}</h2>
+      </div>
+      <ul class="tick-list included">{data.included.map((i) => <li>{i}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <h2 class="h-gap">{t('service.process')}</h2>
+      <Steps steps={data.process} />
+    </div>
+  </section>
+
+  {
+    data.gallery.length > 0 && (
+      <section class="section section--tight">
+        <div class="wrap gallery">
+          {data.gallery.map((img) => (
+            <Picture
+              src={img}
+              alt=""
+              widths={[480, 800, 1280]}
+              sizes="(max-width: 700px) 100vw, 50vw"
+              formats={['avif', 'webp']}
+              loading="lazy"
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--tight">
+    <div class="wrap split">
+      <div>
+        <h2>{t('service.pricing')}</h2>
+      </div>
+      <p class="lead pricing">{data.pricing}</p>
+    </div>
+  </section>
+
+  {
+    data.faq.length > 0 && (
+      <section class="section section--tight">
+        <div class="wrap split">
+          <div>
+            <h2>{t('service.faq')}</h2>
+          </div>
+          <Faq items={data.faq} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section enquire" id="enquire">
+    <div class="wrap split">
+      <div class="enquire__head">
+        <span class="kicker">{t('nav.contact')}</span>
+        <h2>{t('service.enquire')}</h2>
+        <p class="lead">{t('contact.lead')}</p>
+      </div>
+      <EnquiryForm lang={lang} service={slug} />
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <h2 class="h-gap others-h">{t('service.other')}</h2>
+      <ul class="others">
+        {
+          others.map((s) => (
+            <li>
+              <a href={path(`/services/${slugOf(s.id)}`, lang)}>
+                <span>{s.data.title}</span>
+                <small>{s.data.short}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .split > div:first-child {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .included {
+    font-size: 1.15rem;
+  }
+  .h-gap {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .pricing {
+    color: var(--text);
+    max-width: none;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+  .gallery :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .enquire {
+    background: var(--bg-2);
+    border-block: 1px solid var(--line);
+    scroll-margin-top: var(--header-h);
+  }
+  .enquire__head {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+  .others-h {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+  }
+  .others {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1px;
+  }
+  .others li {
+    outline: 1px solid var(--line);
+  }
+  .others a {
+    display: grid;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--bg);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .others a:hover {
+    background: var(--bg-3);
+  }
+  .others span {
+    font: 700 1.4rem/1.1 var(--font-head);
+    text-transform: uppercase;
+  }
+  .others small {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+    .enquire__head {
+      position: static;
+    }
+  }
+</style>

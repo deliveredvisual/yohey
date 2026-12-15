@@ -1,0 +1,382 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Steps from '../components/Steps.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { business } from '../config';
+import { circuits } from '../i18n/data';
+import { path, useT, type Lang } from '../i18n/ui';
+import { getServices } from '../lib/content';
+
+import hero from '../assets/photos/bay-bridge-180sx.jpg';
+import proofImg from '../assets/photos/circuit-aerial.jpg';
+import g1 from '../assets/photos/red-wagon-r34.jpg';
+import g2 from '../assets/photos/r34-night-rear.jpg';
+import g3 from '../assets/photos/night-lineup.jpg';
+import g5 from '../assets/photos/night-taillights.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const services = await getServices(lang);
+const core = services.filter((s) => s.data.status === 'core');
+const proposed = services.filter((s) => s.data.status === 'proposed');
+const steps = ([1, 2, 3, 4] as const).map((n) => ({ title: t(`steps.${n}.t`), text: t(`steps.${n}.d`) }));
+const gallery = [
+  { src: g1, alt: 'Red wagon and a Skyline R34 at night', cls: 'g-wide' },
+  { src: g2, alt: 'Skyline R34 tail lights at night', cls: 'g-tall' },
+  { src: g3, alt: 'Line of sports cars under lights at night', cls: '' },
+  { src: g5, alt: 'Tail lights in traffic at night', cls: '' },
+];
+---
+
+<Base lang={lang} title={t('home.title')} description={t('home.desc')} ogImage={hero.src}>
+  <section class="hero">
+    <Picture
+      src={hero}
+      alt="Black Nissan 180SX at dusk with the Yokohama Bay Bridge behind"
+      widths={[800, 1280, 1920, 2560]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="wrap hero__inner">
+      <span class="kicker">{t('home.kicker')}</span>
+      <h1>{t('home.h1a')}<br />{t('home.h1b')}</h1>
+      <p class="lead">{t('home.lead')}</p>
+      <div class="hero__actions">
+        <a class="btn" href={path('/contact', lang)}>{t('cta.start')} <span class="arrow">→</span></a>
+        <a class="btn btn--ghost" href={path('/services', lang)}>{t('cta.services')}</a>
+      </div>
+    </div>
+    <div class="wrap hero__strip" aria-hidden="true">
+      <span>Final Bout Special Stage Japan · {business.since}–</span>
+      <span>Mobara · Nikko · Sportsland Yamanashi · Bihoku</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">{t('nav.services')}</span>
+        <h2>{t('home.servicesTitle')}</h2>
+        <p class="lead">{t('home.servicesLead')}</p>
+      </div>
+      <div class="grid">
+        {core.map((s, i) => <ServiceCard service={s} lang={lang} index={i} />)}
+      </div>
+      {
+        proposed.length > 0 && (
+          <>
+            <h3 class="more-title">{t('home.moreTitle')}</h3>
+            <div class="grid grid--two">
+              {proposed.map((s) => (
+                <ServiceCard service={s} lang={lang} />
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="proof">
+    <Picture src={proofImg} alt="" widths={[960, 1600, 2400]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
+    <div class="wrap proof__inner">
+      <div class="proof__text">
+        <span class="kicker">Final Bout</span>
+        <h2>{t('home.proofTitle')}</h2>
+        <p class="lead">{t('home.proofLead')}</p>
+        <a class="link-arrow" href={path('/events', lang)}>{t('nav.events')}</a>
+      </div>
+      <dl class="stats">
+        <div><dt>{t('home.statYears')}</dt><dd>{business.since}</dd></div>
+        <div><dt>{t('home.statCircuits')}</dt><dd>{circuits[lang].length}</dd></div>
+        {/* TODO(Yohey): real number of cars exported */}
+        <div><dt>{t('home.statCars')}</dt><dd class="tbc">{t('home.statTbc')}</dd></div>
+      </dl>
+    </div>
+    <ul class="wrap circuits" aria-label={t('events.circuitsTitle')}>
+      {circuits[lang].map((c) => <li><strong>{c.name}</strong><span>{c.area}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">{t('nav.how')}</span>
+        <h2>{t('home.stepsTitle')}</h2>
+      </div>
+      <Steps steps={steps} />
+      <p class="more-link"><a class="link-arrow" href={path('/how-it-works', lang)}>{t('cta.more')}</a></p>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Tokyo</span>
+        <h2>{t('home.galleryTitle')}</h2>
+        <p class="lead">{t('home.galleryLead')}</p>
+      </div>
+      <div class="mosaic">
+        {
+          gallery.map((g) => (
+            <figure class={g.cls}>
+              <Picture
+                src={g.src}
+                alt={g.alt}
+                widths={[480, 800, 1280]}
+                sizes="(max-width: 700px) 100vw, 50vw"
+                formats={['avif', 'webp']}
+                loading="lazy"
+              />
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* TODO(Yohey): testimonials section once client quotes and permission are in. */}
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding-top: var(--header-h);
+    overflow: hidden;
+  }
+  .hero :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 60%;
+    z-index: -2;
+    animation: settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.06);
+      opacity: 0.4;
+    }
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgb(10 10 11 / 0.98) 0%, rgb(10 10 11 / 0.55) 35%, rgb(10 10 11 / 0) 65%),
+      linear-gradient(to right, rgb(10 10 11 / 0.55) 0%, rgb(10 10 11 / 0) 55%);
+  }
+  .hero__inner {
+    align-self: end;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .hero h1 {
+    font-size: clamp(3.2rem, 10vw, 9rem);
+    line-height: 0.9;
+  }
+  :global(:lang(ja)) .hero h1 {
+    font-size: clamp(2.6rem, 7.5vw, 6.5rem);
+    line-height: 1.15;
+  }
+  .hero .lead {
+    color: rgb(243 241 236 / 0.85);
+  }
+  .hero__actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+  .hero__strip {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+  .grid--two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid--two :global(.card) {
+    aspect-ratio: 16 / 10;
+  }
+  .more-title {
+    margin: clamp(3rem, 6vw, 4.5rem) 0 1.5rem;
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    color: var(--muted);
+  }
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .grid,
+    .grid--two {
+      grid-template-columns: 1fr;
+    }
+    .grid :global(.card) {
+      aspect-ratio: 4 / 3.6;
+    }
+  }
+
+  .proof {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(5rem, 11vw, 9rem) clamp(2rem, 4vw, 3rem);
+    border-block: 1px solid var(--line);
+  }
+  .proof > :global(picture img),
+  .proof > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    opacity: 0.5;
+  }
+  .proof::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(10 10 11 / 0.97) 0%, rgb(10 10 11 / 0.8) 50%, rgb(10 10 11 / 0.55) 100%);
+  }
+  .proof__inner {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 3rem;
+    align-items: end;
+  }
+  .proof__text {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .stats {
+    margin: 0;
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .stats div {
+    background: rgb(10 10 11 / 0.85);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .stats dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .stats dd {
+    margin: 0;
+    font: 700 3rem/1 'Barlow Condensed', sans-serif;
+  }
+  .stats dd.tbc {
+    font-size: 1.5rem;
+    color: var(--muted);
+  }
+  .circuits {
+    list-style: none;
+    margin: clamp(3.5rem, 7vw, 5rem) auto 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .circuits li {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--accent);
+  }
+  .circuits strong {
+    font: 700 1.4rem/1.1 var(--font-head);
+    text-transform: uppercase;
+  }
+  .circuits span {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 900px) {
+    .proof__inner {
+      grid-template-columns: 1fr;
+    }
+    .circuits {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 1.75rem;
+    }
+  }
+
+  .more-link {
+    margin-top: 2rem;
+  }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: clamp(140px, 18vw, 260px);
+    grid-auto-flow: dense;
+    gap: clamp(0.5rem, 1vw, 0.9rem);
+  }
+  .mosaic figure {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-3);
+  }
+  .mosaic figure :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mosaic .g-wide {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .mosaic .g-tall {
+    grid-row: span 2;
+  }
+  @media (max-width: 700px) {
+    .mosaic {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

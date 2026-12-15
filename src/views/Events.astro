@@ -1,0 +1,143 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { circuits } from '../i18n/data';
+import { path, useT, type Lang } from '../i18n/ui';
+import heroImg from '../assets/photos/circuit-aerial.jpg';
+import fbImg from '../assets/photos/driver-helmet.jpg';
+import privateImg from '../assets/photos/night-white-silvia.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<Base lang={lang} title={t('events.title')} description={t('events.desc')}>
+  <PageHero
+    kicker={t('nav.events')}
+    title={t('events.title')}
+    lead={t('events.lead')}
+    image={heroImg}
+    imageAlt="Aerial view of a Japanese circuit and paddock"
+    position="center 40%"
+  />
+
+  <section class="section">
+    <div class="wrap feature">
+      <Picture
+        src={fbImg}
+        alt="Driver in a helmet behind the wheel"
+        widths={[480, 800, 1200]}
+        sizes="(max-width: 860px) 100vw, 40vw"
+        formats={['avif', 'webp']}
+        loading="lazy"
+      />
+      <div class="feature__text">
+        <span class="kicker">2017 –</span>
+        <h2>{t('events.fbTitle')}</h2>
+        <p class="lead">{t('events.fbBody')}</p>
+        {/* TODO(Yohey): confirm his exact role, add photos and video from each year, and check use of the Final Bout name and logo. */}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <h2 class="h-gap">{t('events.circuitsTitle')}</h2>
+      <ul class="circuits">
+        {
+          circuits[lang].map((c) => (
+            <li>
+              <span class="area">{c.area}</span>
+              <h3>{c.name}</h3>
+              <p>{c.note}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap upcoming">
+      <h2>{t('events.upcomingTitle')}</h2>
+      <p class="lead">{t('events.upcomingNone')}</p>
+    </div>
+  </section>
+
+  <CtaBand
+    lang={lang}
+    title={t('events.privateTitle')}
+    lead={t('events.privateBody')}
+    image={privateImg}
+  />
+</Base>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .feature :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .feature__text {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .h-gap {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .circuits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .circuits li {
+    background: var(--bg);
+    padding: 2rem 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .area {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .circuits p {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .upcoming {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(2rem, 4vw, 3rem);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+  }
+  @media (max-width: 860px) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
+    .feature :global(img) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>
