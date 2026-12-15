@@ -4,6 +4,8 @@ import { z } from 'astro/zod';
 
 const step = z.object({ title: z.string(), text: z.string() });
 const qa = z.object({ q: z.string(), a: z.string() });
+// A plain line, or a named item with a short description
+const item = z.union([z.string(), z.object({ title: z.string(), text: z.string() })]);
 
 /**
  * One Markdown file per service per language:
@@ -24,7 +26,9 @@ const services = defineCollection({
       order: z.number(),
       // core = on Yohey's list; proposed = idea from the plan, not yet approved
       status: z.enum(['core', 'proposed']).default('core'),
-      included: z.array(z.string()),
+      // private = car owners and drivers; business = brands, companies, media
+      audience: z.enum(['private', 'business']).default('private'),
+      included: z.array(item),
       process: z.array(step),
       pricing: z.string(),
       faq: z.array(qa).default([]),

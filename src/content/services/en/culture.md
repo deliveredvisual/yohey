@@ -5,7 +5,7 @@ headline: Japanese car culture, the way locals live it.
 summary: This is not a parking area tour. Yohey takes individuals and small groups into the scene he is part of, the shops and builders he works with, grassroots track and drift days, owners' garages and club gatherings. Time with the people who build and drive the cars, which a tourist tour can't offer.
 image: ../../../assets/photos/r34-underpass.jpg
 imageAlt: Nissan Skyline R34 under a Tokyo expressway at night
-order: 8
+order: 20
 status: proposed
 included:
   - Private or small group days, planned around your interests

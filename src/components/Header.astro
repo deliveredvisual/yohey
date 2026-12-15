@@ -10,6 +10,7 @@ const t = useT(lang);
 const current = Astro.url.pathname;
 const nav = [
   { href: path('/services', lang), label: t('nav.services') },
+  { href: path('/business', lang), label: t('nav.business') },
   { href: path('/builds', lang), label: t('nav.builds') },
   { href: path('/events', lang), label: t('nav.events') },
   { href: path('/about', lang), label: t('nav.about') },
@@ -256,7 +257,7 @@ const isActive = (href: string) => current.startsWith(href.replace(/\/$/, ''));
   .mobile-menu__lang {
     color: var(--muted);
   }
-  @media (max-width: 960px) {
+  @media (max-width: 1080px) {
     .nav,
     .lang,
     .header__cta {

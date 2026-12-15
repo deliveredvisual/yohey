@@ -15,6 +15,15 @@ export async function getServices(lang: Lang): Promise<Service[]> {
     .sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Splits services into the groups shown on the site. */
+export function groupServices(services: Service[]) {
+  return {
+    core: services.filter((s) => s.data.status === 'core' && s.data.audience === 'private'),
+    business: services.filter((s) => s.data.status === 'core' && s.data.audience === 'business'),
+    proposed: services.filter((s) => s.data.status === 'proposed'),
+  };
+}
+
 export async function getBuilds(lang: Lang): Promise<Build[]> {
   const all = await getCollection('builds', (b) => b.id.startsWith(`${lang}/`));
   return all.sort((a, b) => a.data.order - b.data.order);

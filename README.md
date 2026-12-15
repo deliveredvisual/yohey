@@ -29,6 +29,8 @@ npm run build    # outputs to dist/
 
 To add a service or build, copy an existing Markdown file in both `en` and `ja`, keep the same file name in both, and edit it. The file name becomes the URL.
 
+Services with `audience: business` appear in the "For brands and business" section and on `/business/`. Everything else is for car owners and drivers.
+
 Services with `status: proposed` are ideas from the site plan that Yohey has not approved yet. They appear under "More ways to work together". Set `showProposedServices = false` in `src/config.ts` to hide them all, or delete the files.
 
 Search the code for `TODO(Yohey)` to find everything waiting on Yohey's input.

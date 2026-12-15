@@ -17,6 +17,7 @@ export function swapLang(pathname: string, to: Lang): string {
 export const ui = {
   en: {
     'nav.services': 'Services',
+    'nav.business': 'For business',
     'nav.builds': 'Builds',
     'nav.events': 'Events',
     'nav.how': 'How it works',
@@ -40,6 +41,21 @@ export const ui = {
     'home.servicesTitle': 'What Yohey does',
     'home.servicesLead': 'One person on the ground in Japan, from the auction hall to the circuit.',
     'home.moreTitle': 'More ways to work together',
+    'home.bizTitle': 'For brands and business',
+    'home.bizLead':
+      "Yohey is one of the most connected people in Tokyo's JDM scene. Brands, companies and studios use him as their middleman in Japan: the introductions, the deals and the people on the ground.",
+    'biz.title': 'For brands and business',
+    'biz.desc':
+      "Japan market entry, partnerships, sourcing, media production and a Japan representative, from one of the most connected people in Tokyo's JDM scene.",
+    'biz.kicker': 'Your middleman in Japan',
+    'biz.h1': 'The connected middleman in Tokyo.',
+    'biz.lead':
+      "Yohey is one of the most connected people in Tokyo's JDM scene. Tuners, shops, parts makers, drivers, circuits, media and owners all know him. He puts that network to work for overseas brands and companies.",
+    'biz.whoTitle': 'Who he works with',
+    'biz.who': 'Car and parts brands, tire and oil makers, dealers and importers, agencies, automotive media, film productions and game studios.',
+    'biz.ctaTitle': 'Tell Yohey what your business needs in Japan.',
+    'biz.ctaLead': 'Share the goal and the timing. He will come back with who to talk to and how to get there.',
+    'services.private': 'For car owners and drivers',
     'home.proofTitle': 'Organizer of Final Bout Special Stage Japan since 2017',
     'home.proofLead':
       'Years of running drift events and track days at circuits across Japan. The same people and places are behind every car he sources, builds and ships.',
@@ -159,6 +175,7 @@ export const ui = {
   },
   ja: {
     'nav.services': 'サービス',
+    'nav.business': '法人向け',
     'nav.builds': 'ビルド',
     'nav.events': 'イベント',
     'nav.how': 'ご依頼の流れ',
@@ -181,6 +198,20 @@ export const ui = {
     'home.servicesTitle': 'サービス',
     'home.servicesLead': 'オークション会場からサーキットまで、日本の現場で動く一人の窓口。',
     'home.moreTitle': 'その他のご依頼',
+    'home.bizTitle': '企業・ブランドの方へ',
+    'home.bizLead':
+      '東京のJDMシーンで最も顔の広い一人として、ブランド、企業、スタジオの日本での橋渡し役を務めます。紹介、交渉、そして現地での対応まで。',
+    'biz.title': '企業・ブランドの方へ',
+    'biz.desc': '日本市場への参入支援、パートナーシップ、仕入れ、メディア制作、日本代理人。東京のJDMシーンで最も顔の広い一人がお手伝いします。',
+    'biz.kicker': '日本での橋渡し役',
+    'biz.h1': '東京の、顔の広い橋渡し役。',
+    'biz.lead':
+      '東京のJDMシーンで最も顔の広い一人。チューナー、ショップ、パーツメーカー、ドライバー、サーキット、メディア、オーナーとつながっています。そのネットワークを海外のブランドや企業のために活かします。',
+    'biz.whoTitle': '主なお客様',
+    'biz.who': '車・パーツブランド、タイヤ・オイルメーカー、ディーラーと輸入業者、広告代理店、自動車メディア、映像制作会社、ゲームスタジオ。',
+    'biz.ctaTitle': '日本で必要なことをお聞かせください。',
+    'biz.ctaLead': '目的と時期を共有していただければ、誰と話すべきか、どう進めるかをご提案します。',
+    'services.private': '車のオーナー・ドライバーの方へ',
     'home.proofTitle': '2017年からFinal Bout Special Stage Japanを主催',
     'home.proofLead':
       '日本各地のサーキットでドリフトイベントと走行会を運営してきた経験。車の仕入れ、製作、輸出も同じ人脈と現場で支えています。',

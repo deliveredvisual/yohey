@@ -1,6 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
-import { business, showProposedServices } from '../config';
+import { business } from '../config';
+import { getServices, groupServices, slugOf as slug } from '../lib/content';
 import { path, useT, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -8,10 +8,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useT(lang);
-const services = (await getCollection('services', (s) => s.id.startsWith(`${lang}/`)))
-  .filter((s) => showProposedServices || s.data.status === 'core')
-  .sort((a, b) => a.data.order - b.data.order);
-const slug = (id: string) => id.split('/')[1];
+const groups = groupServices(await getServices(lang));
+const services = [...groups.core, ...groups.proposed];
+const bizServices = groups.business;
 const channels = [
   { label: 'Email', href: business.email ? `mailto:${business.email}` : '' },
   { label: 'WhatsApp', href: business.whatsapp },
@@ -26,6 +25,10 @@ const year = new Date().getFullYear();
     <div class="footer__brand">
       <a class="footer__name" href={path('/', lang)}>{business.name}</a>
       <p>{business.tagline[lang]}</p>
+      <ul class="footer__channels">
+        {channels.map((c) => <li><a href={c.href} rel="noopener">{c.label}</a></li>)}
+      </ul>
+      <p class="footer__note">{t('contact.timezone')}</p>
       <a class="btn" href={path('/contact', lang)}>{t('cta.start')}</a>
     </div>
     <div>
@@ -35,21 +38,21 @@ const year = new Date().getFullYear();
       </ul>
     </div>
     <div>
+      <h2 class="footer__h">{t('nav.business')}</h2>
+      <ul>
+        {bizServices.map((s) => <li><a href={path(`/services/${slug(s.id)}`, lang)}>{s.data.title}</a></li>)}
+      </ul>
+    </div>
+    <div>
       <h2 class="footer__h">{business.name}</h2>
       <ul>
+        <li><a href={path('/business', lang)}>{t('nav.business')}</a></li>
         <li><a href={path('/builds', lang)}>{t('nav.builds')}</a></li>
         <li><a href={path('/events', lang)}>{t('nav.events')}</a></li>
         <li><a href={path('/how-it-works', lang)}>{t('nav.how')}</a></li>
         <li><a href={path('/about', lang)}>{t('nav.about')}</a></li>
         <li><a href={path('/contact', lang)}>{t('nav.contact')}</a></li>
       </ul>
-    </div>
-    <div>
-      <h2 class="footer__h">{t('nav.contact')}</h2>
-      <ul>
-        {channels.map((c) => <li><a href={c.href} rel="noopener">{c.label}</a></li>)}
-      </ul>
-      <p class="footer__note">{t('contact.timezone')}</p>
     </div>
   </div>
   <div class="wrap footer__base">
@@ -102,8 +105,12 @@ const year = new Date().getFullYear();
   .footer ul a:hover {
     color: var(--accent);
   }
+  .footer__channels {
+    display: flex !important;
+    gap: 1rem !important;
+    color: var(--text);
+  }
   .footer__note {
-    margin-top: 1.25rem;
     color: var(--muted);
     font-size: 0.85rem;
   }

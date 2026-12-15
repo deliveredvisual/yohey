@@ -1,7 +1,7 @@
 ---
 import { budgets } from '../i18n/data';
 import { useT, type Lang } from '../i18n/ui';
-import { getServices, slugOf } from '../lib/content';
+import { getServices, groupServices, slugOf } from '../lib/content';
 
 interface Props {
   lang: Lang;
@@ -10,7 +10,11 @@ interface Props {
 }
 const { lang, service } = Astro.props;
 const t = useT(lang);
-const services = await getServices(lang);
+const groups = groupServices(await getServices(lang));
+const optgroups = [
+  { label: t('services.private'), items: [...groups.core, ...groups.proposed] },
+  { label: t('biz.title'), items: groups.business },
+];
 const timelines = ['asap', '3m', '6m', 'later'] as const;
 ---
 
@@ -42,10 +46,14 @@ const timelines = ['asap', '3m', '6m', 'later'] as const;
       <select name="service" data-service-select>
         <option value="">{t('form.serviceAny')}</option>
         {
-          services.map((s) => (
-            <option value={slugOf(s.id)} selected={slugOf(s.id) === service}>
-              {s.data.title}
-            </option>
+          optgroups.map((g) => (
+            <optgroup label={g.label}>
+              {g.items.map((s) => (
+                <option value={slugOf(s.id)} selected={slugOf(s.id) === service}>
+                  {s.data.title}
+                </option>
+              ))}
+            </optgroup>
           ))
         }
       </select>

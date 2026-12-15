@@ -7,7 +7,7 @@ import CtaBand from '../components/CtaBand.astro';
 import { business } from '../config';
 import { circuits } from '../i18n/data';
 import { path, useT, type Lang } from '../i18n/ui';
-import { getServices } from '../lib/content';
+import { getServices, groupServices } from '../lib/content';
 
 import hero from '../assets/photos/bay-bridge-180sx.jpg';
 import proofImg from '../assets/photos/circuit-aerial.jpg';
@@ -22,8 +22,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useT(lang);
 const services = await getServices(lang);
-const core = services.filter((s) => s.data.status === 'core');
-const proposed = services.filter((s) => s.data.status === 'proposed');
+const { core, business, proposed } = groupServices(services);
 const steps = ([1, 2, 3, 4] as const).map((n) => ({ title: t(`steps.${n}.t`), text: t(`steps.${n}.d`) }));
 const gallery = [
   { src: g1, alt: 'Red wagon and a Skyline R34 at night', cls: 'g-wide' },
@@ -69,6 +68,20 @@ const gallery = [
       <div class="grid">
         {core.map((s, i) => <ServiceCard service={s} lang={lang} index={i} />)}
       </div>
+    </div>
+  </section>
+
+  <section class="section biz">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">{t('biz.kicker')}</span>
+        <h2>{t('home.bizTitle')}</h2>
+        <p class="lead">{t('home.bizLead')}</p>
+      </div>
+      <div class="grid grid--biz">
+        {business.map((s) => <ServiceCard service={s} lang={lang} />)}
+      </div>
+      <p class="more-link"><a class="link-arrow" href={path('/business', lang)}>{t('nav.business')}</a></p>
       {
         proposed.length > 0 && (
           <>
@@ -227,6 +240,21 @@ const gallery = [
   .grid--two {
     grid-template-columns: repeat(2, 1fr);
   }
+  .biz {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+  }
+  .grid--biz {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .grid--biz > :global(*) {
+    grid-column: span 2;
+  }
+  .grid--biz > :global(:nth-child(4)),
+  .grid--biz > :global(:nth-child(5)) {
+    grid-column: span 3;
+    aspect-ratio: 16 / 10;
+  }
   .grid--two :global(.card) {
     aspect-ratio: 16 / 10;
   }
@@ -240,10 +268,22 @@ const gallery = [
       grid-template-columns: repeat(2, 1fr);
     }
   }
+  @media (max-width: 1000px) {
+    .grid--biz > :global(*),
+    .grid--biz > :global(:nth-child(n)) {
+      grid-column: span 3;
+      aspect-ratio: 4 / 5;
+    }
+  }
   @media (max-width: 640px) {
     .grid,
-    .grid--two {
+    .grid--two,
+    .grid--biz {
       grid-template-columns: 1fr;
+    }
+    .grid--biz > :global(*),
+    .grid--biz > :global(:nth-child(n)) {
+      grid-column: auto;
     }
     .grid :global(.card) {
       aspect-ratio: 4 / 3.6;

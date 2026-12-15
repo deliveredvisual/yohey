@@ -30,7 +30,20 @@ const others = (await getServices(lang)).filter((s) => s.id !== service.id);
         <span class="kicker">{data.title}</span>
         <h2>{t('service.included')}</h2>
       </div>
-      <ul class="tick-list included">{data.included.map((i) => <li>{i}</li>)}</ul>
+      <ul class="tick-list included">
+        {
+          data.included.map((i) =>
+            typeof i === 'string' ? (
+              <li>{i}</li>
+            ) : (
+              <li>
+                <strong>{i.title}</strong>
+                <span>{i.text}</span>
+              </li>
+            ),
+          )
+        }
+      </ul>
     </div>
   </section>
 
@@ -126,6 +139,17 @@ const others = (await getServices(lang)).filter((s) => s.id !== service.id);
   }
   .included {
     font-size: 1.15rem;
+    gap: 1.25rem;
+  }
+  .included strong {
+    display: block;
+    font-weight: 600;
+  }
+  .included span {
+    display: block;
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 0.2rem;
   }
   .h-gap {
     margin-bottom: clamp(2rem, 4vw, 3rem);
