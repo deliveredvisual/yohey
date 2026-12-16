@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.env.*
+.DS_Store
+# Original camera files: keep them out of git, run `npm run images <dir>` instead
+photos-raw/

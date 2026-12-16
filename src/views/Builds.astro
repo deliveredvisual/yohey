@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { path, useT, type Lang } from '../i18n/ui';
+import { getBuilds, slugOf } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const builds = await getBuilds(lang);
+---
+
+<Base lang={lang} title={t('builds.title')} description={t('builds.desc')}>
+  <PageHero kicker={t('nav.builds')} title={t('builds.title')} lead={t('builds.lead')} />
+  <section class="section">
+    <div class="wrap grid">
+      {
+        builds.map((b) => (
+          <a class="build" href={path(`/builds/${slugOf(b.id)}`, lang)}>
+            <Picture
+              src={b.data.cover}
+              alt={b.data.coverAlt}
+              widths={[640, 960, 1400]}
+              sizes="(max-width: 800px) 100vw, 50vw"
+              formats={['avif', 'webp']}
+              loading="lazy"
+            />
+            <div class="build__body">
+              {b.data.sample && <span class="badge">{t('builds.sample')}</span>}
+              <h2>{b.data.title}</h2>
+              <p>{b.data.summary}</p>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+    gap: 1.25rem;
+  }
+  .build {
+    display: grid;
+    gap: 1.25rem;
+    text-decoration: none;
+  }
+  .build :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius);
+    transition: opacity 0.3s;
+  }
+  .build:hover :global(img) {
+    opacity: 0.85;
+  }
+  .build__body {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+  .build h2 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+  }
+  .build p {
+    color: var(--muted);
+    max-width: 55ch;
+  }
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 2px;
+  }
+</style>

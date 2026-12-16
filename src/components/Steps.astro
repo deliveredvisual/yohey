@@ -1,0 +1,49 @@
+---
+interface Props {
+  steps: { title: string; text: string }[];
+}
+const { steps } = Astro.props;
+---
+
+<ol class="steps">
+  {
+    steps.map((s, i) => (
+      <li>
+        <span class="steps__n">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .steps li {
+    background: var(--bg);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+  .steps__n {
+    font: 700 2.75rem/1 'Barlow Condensed', sans-serif;
+    color: var(--accent);
+  }
+  .steps h3 {
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+  }
+  .steps p {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+</style>

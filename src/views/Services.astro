@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, type Lang } from '../i18n/ui';
+import { getServices, groupServices } from '../lib/content';
+import heroImg from '../assets/photos/night-lineup.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const services = await getServices(lang);
+const { core, business, proposed } = groupServices(services);
+---
+
+<Base lang={lang} title={t('services.title')} description={t('services.desc')}>
+  <PageHero kicker={t('nav.services')} title={t('services.title')} lead={t('services.lead')} image={heroImg} imageAlt="" />
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sub sub--first">{t('services.private')}</h2>
+      <div class="grid">{core.map((s, i) => <ServiceCard service={s} lang={lang} index={i} />)}</div>
+      <h2 class="sub">{t('biz.title')}</h2>
+      <div class="grid">{business.map((s) => <ServiceCard service={s} lang={lang} />)}</div>
+      {
+        proposed.length > 0 && (
+          <>
+            <h2 class="sub">{t('service.proposed')}</h2>
+            <div class="grid">
+              {proposed.map((s) => (
+                <ServiceCard service={s} lang={lang} />
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+  .sub {
+    margin: clamp(3.5rem, 7vw, 5rem) 0 1.75rem;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+  }
+  .sub--first {
+    margin-top: 0;
+  }
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

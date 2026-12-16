@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Steps from '../components/Steps.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { generalFaq, timelines } from '../i18n/data';
+import { useT, type Lang } from '../i18n/ui';
+import heroImg from '../assets/photos/r34-night-side.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const steps = ([1, 2, 3, 4] as const).map((n) => ({ title: t(`steps.${n}.t`), text: t(`steps.${n}.d`) }));
+---
+
+<Base lang={lang} title={t('how.title')} description={t('how.desc')}>
+  <PageHero kicker={t('nav.how')} title={t('how.title')} lead={t('how.lead')} image={heroImg} imageAlt="" />
+
+  <section class="section">
+    <div class="wrap"><Steps steps={steps} /></div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap cols">
+      <div class="block">
+        <h2>{t('how.paymentTitle')}</h2>
+        <p>{t('how.paymentBody')}</p>
+      </div>
+      <div class="block">
+        <h2>{t('how.timelineTitle')}</h2>
+        <dl class="timeline">
+          {timelines[lang].map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+        </dl>
+      </div>
+      <div class="block">
+        <h2>{t('how.youTitle')}</h2>
+        <p>{t('how.youBody')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap faq-wrap">
+      <h2>{t('how.faqTitle')}</h2>
+      <Faq items={generalFaq[lang]} />
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+  .block {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .block h2 {
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  }
+  .block p {
+    color: var(--muted);
+  }
+  .timeline {
+    margin: 0;
+    display: grid;
+  }
+  .timeline div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+  }
+  .timeline dt {
+    color: var(--muted);
+  }
+  .timeline dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+  }
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 3rem;
+  }
+  @media (max-width: 900px) {
+    .cols,
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

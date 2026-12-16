@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers config. Cloudflare's Git build runs `npm run build`
+  // and then `npx wrangler deploy`, which reads this file.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "yohey",
+  "compatibility_date": "2026-12-10",
+  // Small Worker that only handles the enquiry form (/api/*).
+  // Everything else is served straight from the static site in ./dist.
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

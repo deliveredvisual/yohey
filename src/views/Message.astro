@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { path, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  kind: 'thanks' | '404';
+}
+const { lang, kind } = Astro.props;
+const t = useT(lang);
+const title = kind === 'thanks' ? t('thanks.title') : t('404.title');
+const body = kind === 'thanks' ? t('thanks.body') : t('404.body');
+---
+
+<Base lang={lang} title={title} description={body}>
+  <section class="msg">
+    <div class="wrap">
+      <span class="kicker">{kind === 'thanks' ? t('nav.contact') : '404'}</span>
+      <h1>{title}</h1>
+      <p class="lead">{body}</p>
+      <div class="actions">
+        <a class="btn" href={path('/', lang)}>{t('thanks.back')}</a>
+        <a class="btn btn--ghost" href={path('/services', lang)}>{t('cta.services')}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .msg {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--header-h) + 4rem) 0 5rem;
+  }
+  .msg .wrap {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    max-width: 16ch;
+  }
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+</style>

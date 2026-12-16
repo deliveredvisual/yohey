@@ -1,0 +1,97 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { useT, type Lang } from '../i18n/ui';
+import heroImg from '../assets/photos/s14-tokyo-street.jpg';
+import sideImg from '../assets/photos/180sx-front-bridge.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+// TODO(Yohey): replace with his own story. Kept to facts we already know.
+const story = {
+  en: [
+    "Yohey lives and works in Tokyo's car scene. He buys cars at auction, manages builds at the city's body, tuning and repair shops, ships cars around the world, and runs track days and drift events at circuits across Japan.",
+    'Since 2017 he has organized Final Bout Special Stage Japan, the Japan round of the international drift event. Running events means knowing the circuits, the shops, the drivers and the owners, and that same network is behind every car he sources or builds.',
+    'Most of his clients are overseas. They get one person in Japan who speaks the language, knows the scene and keeps them updated at every step.',
+  ],
+  ja: [
+    '東京の車シーンで暮らし、仕事をしています。オークションでの車の購入、東京の板金、チューニング、整備ショップでの製作管理、世界各地への輸出、そして日本各地のサーキットでの走行会やドリフトイベントの運営を行っています。',
+    '2017年からは国際ドリフトイベントの日本ラウンド、Final Bout Special Stage Japanを主催しています。イベント運営を通じて築いたサーキット、ショップ、ドライバー、オーナーとのつながりが、すべての車の仕入れと製作を支えています。',
+    'お客様の多くは海外の方です。言葉がわかり、シーンを知り、すべての段階で状況を伝える日本の窓口として動きます。',
+  ],
+};
+---
+
+<Base lang={lang} title={t('about.title')} description={t('about.desc')}>
+  <PageHero kicker={t('nav.about')} title={t('about.title')} lead={t('about.lead')} image={heroImg} imageAlt="" />
+  <section class="section">
+    <div class="wrap about">
+      <div class="about__text">
+        {story[lang].map((p) => <p>{p}</p>)}
+        <dl>
+          <dt>{t('about.languagesTitle')}</dt>
+          {/* TODO(Yohey): confirm languages */}
+          <dd>{t('about.languages')}</dd>
+        </dl>
+      </div>
+      {/* TODO(Yohey): swap for a portrait of Yohey */}
+      <Picture
+        src={sideImg}
+        alt="Black 180SX by Tokyo Bay"
+        widths={[480, 800, 1200]}
+        sizes="(max-width: 860px) 100vw, 40vw"
+        formats={['avif', 'webp']}
+        loading="lazy"
+      />
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .about__text {
+    display: grid;
+    gap: 1.5rem;
+    font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+    max-width: 38em;
+  }
+  .about__text p:first-child {
+    font-size: 1.25em;
+    line-height: 1.45;
+  }
+  dl {
+    margin: 1rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0.4rem 0 0;
+  }
+  .about :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

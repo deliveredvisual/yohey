@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { business } from '../config';
+import { useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const channels = [
+  { label: 'Email', value: business.email, href: business.email ? `mailto:${business.email}` : '' },
+  { label: 'WhatsApp', value: 'WhatsApp', href: business.whatsapp },
+  { label: 'Instagram', value: 'Instagram', href: business.instagram },
+  { label: 'LINE', value: 'LINE', href: business.line },
+].filter((c) => c.href);
+---
+
+<Base lang={lang} title={t('contact.title')} description={t('contact.desc')}>
+  <PageHero kicker={t('nav.contact')} title={t('contact.title')} lead={t('contact.lead')} />
+  <section class="section">
+    <div class="wrap contact">
+      <EnquiryForm lang={lang} />
+      <aside class="side">
+        <h2>{t('contact.other')}</h2>
+        <ul>
+          {
+            channels.map((c) => (
+              <li>
+                <span>{c.label}</span>
+                <a href={c.href} rel="noopener">{c.value}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <p>{t('contact.timezone')}<br />{business.replyTime[lang]}</p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .side {
+    display: grid;
+    gap: 1.5rem;
+    padding: 2rem;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .side h2 {
+    font-size: 1.6rem;
+  }
+  .side ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .side li {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .side li span {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .side li a {
+    font-weight: 600;
+  }
+  .side p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  @media (max-width: 900px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
